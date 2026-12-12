@@ -2,6 +2,33 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
+<script>
+// Consentimiento básico: no cargar GTM antes de aceptar analítica.
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+const finlabConsent = {
+  ad_storage: 'denied', ad_user_data: 'denied',
+  ad_personalization: 'denied', analytics_storage: 'denied'
+};
+gtag('consent', 'default', finlabConsent);
+function finlabReadConsent(){try{return localStorage.getItem('finlab-analytics-v1');}catch(e){return null;}}
+let finlabLoaded = false;
+function finlabLoadAnalytics(){
+  if(finlabLoaded) return;
+  finlabLoaded = true;
+  gtag('consent', 'update', {...finlabConsent, analytics_storage:'granted'});
+  dataLayer.push({'gtm.start': Date.now(), event:'gtm.js'});
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MQG2GST8';
+  document.head.appendChild(tag);
+}
+if(finlabReadConsent()==='accepted') finlabLoadAnalytics();
+</script>
+<style>
+.finlab-consent{position:fixed;bottom:16px;left:16px;right:16px;max-width:680px;margin:auto;background:white;color:#143e39;border:1px solid #8ca99c;border-radius:16px;padding:20px;box-shadow:0 8px 40px #0003;z-index:1000;}
+.finlab-consent[hidden]{display:none}.finlab-consent p{margin:6px 0 12px}.finlab-consent-actions{display:flex;gap:10px;flex-wrap:wrap}.finlab-choice{font:inherit;font-weight:700;border:1px solid #143e39;background:#143e39;color:white;border-radius:8px;padding:10px 16px;cursor:pointer}.finlab-choice.secondary{background:white;color:#143e39}.finlab-choice:focus-visible,#finlab-settings:focus-visible{outline:3px solid #b45c19;outline-offset:3px}#finlab-settings{font:inherit;background:transparent;color:white;border:1px solid white;border-radius:6px;padding:8px 12px;cursor:pointer}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinLab | Aprende a tomar mejores decisiones financieras</title>
 <meta name="description" content="Laboratorio educativo de finanzas personales. Explora tarjetas, créditos y ahorro con ejemplos simulados.">
@@ -16,5 +43,40 @@
 <section id="productos" class="section"><h2>Encuentra lo que necesitas</h2><div class="grid"><article id="tarjetas"><span class="number">01</span><h3>Tarjetas</h3><p>Conoce cómo funcionan las tarjetas de crédito y sus costos.</p><a href="#educacion">Aprender sobre tarjetas</a></article><article id="creditos"><span class="number">02</span><h3>Créditos</h3><p>Identifica los elementos que debes comparar antes de solicitar un crédito.</p><a href="#educacion">Conocer conceptos</a></article><article id="ahorro"><span class="number">03</span><h3>Ahorro</h3><p>Organiza tus metas y calcula cuánto necesitas ahorrar al mes.</p><a href="#simulador">Simular mi ahorro</a></article></div></section>
 <section id="simulador" class="section simulator"><div><p class="eyebrow">HERRAMIENTA EDUCATIVA</p><h2>Construye tu meta de ahorro</h2><p>Explora cuánto tendrías que ahorrar cada mes, sin considerar rendimientos ni comisiones.</p></div><div><label for="monto">Monto objetivo (MXN)</label><input id="monto" type="range" min="5000" max="100000" step="5000" value="25000"><output id="monto-valor" for="monto">$25,000</output><label for="plazo">Plazo en meses</label><select id="plazo"><option>6</option><option selected>12</option><option>24</option></select><p>Ahorro mensual estimado</p><output id="resultado" class="result" for="monto plazo" aria-live="polite">$2,083.33</output></div></section>
 <section id="educacion" class="section"><h2>Educación financiera</h2><div class="grid"><article><h3>¿Qué es el CAT?</h3><p>El Costo Anual Total es una medida que facilita comparar el costo de distintos créditos.</p></article><article><h3>¿Qué es una tasa de interés?</h3><p>Es un porcentaje que expresa el costo de pedir dinero prestado o el rendimiento de ciertos ahorros.</p></article><article><h3>¿Cómo crear un presupuesto?</h3><p>Registra tus ingresos y gastos y asigna una cantidad realista a tus metas.</p></article></div></section>
-</main><footer><strong>finlab.</strong><p>Proyecto académico independiente. No es una institución financiera, no ofrece productos reales ni solicita datos personales.</p><p>Información educativa, no asesoría financiera.</p></footer>
+</main><footer><strong>finlab.</strong><p>Proyecto académico independiente. No es una institución financiera, no ofrece productos reales ni solicita datos personales.</p><p>Información educativa, no asesoría financiera.</p><p id="privacidad"><strong>Privacidad y analítica</strong><br>FinLab es un proyecto académico independiente. Si aceptas, Google Analytics puede recibir datos de navegación, dispositivo e interacciones para aprender a medir el sitio; puede usar cookies e identificadores. No se solicitan nombres, datos de contacto ni información bancaria. No habilitamos publicidad personalizada. Guardamos tu preferencia de analítica en el navegador hasta que la cambies o borres el almacenamiento. Puedes rechazar o cambiar tu elección en cualquier momento. Consulta <a style="color:white" href="https://policies.google.com/privacy?hl=es">la política de privacidad de Google</a>.</p><button id="finlab-settings" type="button">Preferencias de analítica</button></footer>
+<section class="finlab-consent" id="finlab-consent" aria-labelledby="finlab-consent-title" hidden>
+<strong id="finlab-consent-title">Tu privacidad importa</strong>
+<p>¿Nos permites usar Google Analytics para aprender cómo se utiliza FinLab? Puedes navegar sin aceptar. <a href="#privacidad" id="finlab-privacy-link">Más información</a>.</p>
+<div class="finlab-consent-actions"><button type="button" class="finlab-choice secondary" id="finlab-reject">Rechazar analítica</button><button type="button" class="finlab-choice" id="finlab-accept">Aceptar analítica</button></div>
+</section>
+<script>
+(function(){
+ const panel=document.getElementById('finlab-consent');
+ const settings=document.getElementById('finlab-settings');
+ function save(value){try{localStorage.setItem('finlab-analytics-v1',value);return true;}catch(e){return false;}}
+ function closePanel(){panel.hidden=true;}
+ if(!['accepted','rejected'].includes(finlabReadConsent()))panel.hidden=false;
+ settings.addEventListener('click',()=>{panel.hidden=false;document.getElementById('finlab-reject').focus();});
+ document.getElementById('finlab-privacy-link').addEventListener('click',closePanel);
+ document.getElementById('finlab-accept').addEventListener('click',()=>{save('accepted');closePanel();window['ga-disable-G-H0Y14M7CHH']=false;if(finlabLoaded)gtag('consent','update',{...finlabConsent,analytics_storage:'granted'});else finlabLoadAnalytics();});
+ document.getElementById('finlab-reject').addEventListener('click',()=>{
+   const saved=save('rejected');
+   closePanel();
+   if(finlabLoaded){
+     gtag('consent','update',finlabConsent);
+     window['ga-disable-G-H0Y14M7CHH']=true;
+     for(const cookie of document.cookie.split(';')){
+       const name=cookie.split('=')[0].trim();
+       if(/^_ga(?:_|$)/.test(name)){
+         for(const path of ['/','/finlab/']){
+           document.cookie=name+'=; Max-Age=0; path='+path;
+           document.cookie=name+'=; Max-Age=0; path='+path+'; domain='+location.hostname;
+         }
+       }
+     }
+     if(saved)location.reload();
+   }
+ });
+})();
+</script>
 </body></html>
